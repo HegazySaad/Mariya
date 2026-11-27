@@ -1,0 +1,1 @@
+2026-11-27T13:43:46.504Z | craft-anything, mcp setup, claude code plugin, craft-anything-cli | Goal: install Craft Anything (github storytold/craft-anything) as tool/MCP for Claude Code. Intent: user wants rebuild/s | 2026-11-27/handoff-2026-11-27T13-43-46-504Z.md

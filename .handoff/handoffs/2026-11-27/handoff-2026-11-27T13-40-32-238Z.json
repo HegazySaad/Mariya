@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-27T13:40:32.238Z",
+  "project": "Mariya",
+  "session": "51939eed",
+  "headline": "Goal: install claude-code-setup and setup-audit; apply recommender output to repo HegazySaad/Mariya. setup-audit = commu",
+  "summary": "Installed claude-code-setup + setup-audit plugins (Anthropic Directory). Ran recommender on small config repo. Implemented CLAUDE.md, syntax hook, verify-install skill, installer-reviewer agent. Fixed installer backup-collision bug. All pushed: branch claude/peaceful-knuth-0lm3qz, latest commit fd241f8.",
+  "taskDescription": "Goal: install claude-code-setup and setup-audit; apply recommender output to repo HegazySaad/Mariya. setup-audit = community plugin by senzelden, privileged scope, NOT Anthropic-made. Core intent: harden and verify global Claude Code routing installer (claude-global-setup/: CLAUDE.global.md, 3 agents haiku/sonnet/opus-worker, install.sh, install.ps1) that edits real ~/.claude.",
+  "currentStatus": "DONE: plugins installed user scope in cloud container; repo .claude/settings.json; Default env (env_013Af8WdHhhSya6tUZeqaVBu) setup script. DONE: CLAUDE.md, .claude/hooks/check-syntax.sh (PostToolUse Edit|Write), .claude/skills/verify-install (verify.sh, 15 checks, mutation-tested), .claude/agents/installer-reviewer.md, backup PID fix in install.sh + install.ps1. REMAINING: account-wide claude.ai plugin enablement; local-machine plugin install; Windows test of install.ps1; fresh-session proof of env setup script; real-session proof of hook and installer-reviewer. Why: no tool enables claude.ai account plugins; no pwsh/shellcheck in container.",
+  "keyDecisions": [
+    "Decision: install via claude plugin install name@anthropic-plugin-directory — Reason: SuggestPluginInstall card invisible to user, no tool enables claude.ai account plugins.",
+    "Decision: env setup script installs plugins so every new cloud session gets them — Reason: persistent across sessions; unproven until fresh session.",
+    "Decision: verify.sh is fixed script, not free-form skill prose — Reason: deterministic result.",
+    "Decision: backup folder suffixed with PID — Reason: 1-second timestamp let second run overwrite original backup.",
+    "Decision: backup check order-independent — Reason: PID suffix broke chronological name sort."
+  ],
+  "userContribution": null,
+  "userDecisions": [],
+  "failedApproaches": [
+    "Approach: enable plugins on claude.ai account from session -> Result: no tool exists, card not visible -> Lesson: needs manual Settings > Plugins or computer attach",
+    "Approach: run install.ps1 / shellcheck in container -> Result: no pwsh, no shellcheck -> Lesson: Windows fix untested, needs real machine",
+    "Approach: verify.sh assumed first backup dir is oldest -> Result: broke after PID suffix, name order not chronological -> Lesson: assert order-independently"
+  ],
+  "blockers": "No hard blockers. install.ps1 PID change untested on PowerShell. 'effort:' frontmatter field in agents unverified against current docs.",
+  "modifiedFiles": [
+    "CLAUDE.md: new, repo purpose + rules",
+    ".claude/settings.json: enabledPlugins + PostToolUse hook added",
+    ".claude/hooks/check-syntax.sh: new",
+    ".claude/skills/verify-install/SKILL.md and verify.sh: new",
+    ".claude/agents/installer-reviewer.md: new",
+    "claude-global-setup/install.sh: backup dir name + PID",
+    "claude-global-setup/install.ps1: backup dir name + PID"
+  ],
+  "implicitRules": [
+    "Reply to user (Hegazy, call him Hegazy or Abu Mariya) in Egyptian Arabic; TV scripts in Emirati Arabic; no tashkeel; no emoji",
+    "Dev branch claude/peaceful-knuth-0lm3qz only; no PR unless asked",
+    "Commit trailers: Co-Authored-By + Claude-Session",
+    "install.sh needs python3",
+    "Test installers only with CLAUDE_CONFIG_DIR on temp dir, never real ~/.claude",
+    "Routing markers <!-- routing:start/end --> must not change"
+  ],
+  "nextSteps": [
+    "Attach user computer; locally run /plugin install for both plugins at user scope; test install.ps1; install shellcheck",
+    "Enable plugins on claude.ai Settings > Plugins",
+    "Start fresh cloud session to prove Default env setup script",
+    "Confirm hook fires in real session",
+    "Invoke installer-reviewer once",
+    "Review setup-audit with skill-security-check, then run it; check effort: frontmatter vs docs"
+  ],
+  "keywords": [
+    "claude-code-setup",
+    "setup-audit",
+    "claude-global-setup",
+    "install.sh",
+    "install.ps1",
+    "verify-install",
+    "installer-reviewer",
+    "check-syntax hook"
+  ]
+}

@@ -1,0 +1,1 @@
+2026-11-27T13:40:32.238Z | claude-code-setup, setup-audit, claude-global-setup, install.sh, install.ps1, verify-install, installer-reviewer, check-syntax hook | Goal: install claude-code-setup and setup-audit; apply recommender output to repo HegazySaad/Mariya. setup-audit = commu | 2026-11-27/handoff-2026-11-27T13-40-32-238Z.md

@@ -48,5 +48,42 @@ export CLAUDE_CONFIG_DIR="$T/c"
 bash "$inst" >/dev/null 2>&1; rc=$?
 chk "fresh install on empty dir works"   "[ $rc -eq 0 ] && grep -q 'routing:start' \"$T/c/CLAUDE.md\" && [ \"\$(ls \"$T/c/agents\" | wc -l)\" -eq 3 ]"
 
+# Scenario D: invalid settings.json must abort BEFORE any write
+export CLAUDE_CONFIG_DIR="$T/d"; mkdir -p "$T/d"
+printf '# notes\n' > "$T/d/CLAUDE.md"; printf '{bad' > "$T/d/settings.json"
+cp "$T/d/CLAUDE.md" "$T/d.orig"
+bash "$inst" >"$T/d.log" 2>&1; rc=$?
+chk "invalid settings.json: exits non-zero"       "[ $rc -ne 0 ]"
+chk "invalid settings.json: clear error message"  "grep -q 'not valid JSON' \"$T/d.log\""
+chk "invalid settings.json: CLAUDE.md untouched"  "cmp -s \"$T/d.orig\" \"$T/d/CLAUDE.md\""
+chk "invalid settings.json: no agents/backup written" "[ ! -e \"$T/d/agents\" ] && [ ! -e \"$T/d/backups\" ]"
+chk "invalid settings.json: file left as is"      "[ \"\$(cat \"$T/d/settings.json\")\" = '{bad' ]"
+
+# Scenario E: marker mentioned inline in user prose must not swallow user text
+export CLAUDE_CONFIG_DIR="$T/e"; mkdir -p "$T/e"
+printf 'doc: use <!-- routing:start --> to open\nIMPORTANT USER TEXT\n<!-- routing:start -->\nold\n<!-- routing:end -->\n' > "$T/e/CLAUDE.md"
+bash "$inst" >/dev/null 2>&1; rc=$?
+chk "inline marker: install succeeds"             "[ $rc -eq 0 ]"
+chk "inline marker: user text survives"           "grep -q 'IMPORTANT USER TEXT' \"$T/e/CLAUDE.md\" && grep -q 'use <!-- routing:start --> to open' \"$T/e/CLAUDE.md\""
+chk "inline marker: real block updated once"      "[ \"\$(grep -c '^<!-- routing:start -->\$' \"$T/e/CLAUDE.md\")\" -eq 1 ] && grep -q 'Adaptive Routing' \"$T/e/CLAUDE.md\" && ! grep -qx 'old' \"$T/e/CLAUDE.md\""
+
+# Scenario F: start marker without end marker must abort without writing
+export CLAUDE_CONFIG_DIR="$T/f"; mkdir -p "$T/f"
+printf '# x\n<!-- routing:start -->\nhalf a block\n' > "$T/f/CLAUDE.md"; cp "$T/f/CLAUDE.md" "$T/f.orig"
+bash "$inst" >"$T/f.log" 2>&1; rc=$?
+chk "dangling start marker: aborts, nothing written" "[ $rc -ne 0 ] && cmp -s \"$T/f.orig\" \"$T/f/CLAUDE.md\" && grep -q 'routing:end' \"$T/f.log\""
+
+# Scenario G: two complete blocks must not multiply or change on re-run
+export CLAUDE_CONFIG_DIR="$T/g"; mkdir -p "$T/g"
+printf '<!-- routing:start -->\na\n<!-- routing:end -->\nmiddle text\n<!-- routing:start -->\nb\n<!-- routing:end -->\n' > "$T/g/CLAUDE.md"
+bash "$inst" >/dev/null 2>&1; cp "$T/g/CLAUDE.md" "$T/g.after1"; bash "$inst" >/dev/null 2>&1
+chk "two blocks: middle text kept, count stays 2" "grep -q 'middle text' \"$T/g/CLAUDE.md\" && [ \"\$(grep -c '^<!-- routing:start -->\$' \"$T/g/CLAUDE.md\")\" -eq 2 ]"
+chk "two blocks: re-run is a no-op"               "cmp -s \"$T/g.after1\" \"$T/g/CLAUDE.md\""
+
+# Scenario H: missing python3 must fail early with a clear message and write nothing
+export CLAUDE_CONFIG_DIR="$T/h"
+PATH=/nonexistent /bin/bash "$inst" >"$T/h.log" 2>&1; rc=$?
+chk "no python3: clear error, nothing created"    "[ $rc -ne 0 ] && grep -q 'python3 is required' \"$T/h.log\" && [ ! -e \"$T/h\" ]"
+
 [ $fail -eq 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit $fail

@@ -11,7 +11,7 @@ Run the verification script and report the result:
 bash "$CLAUDE_PROJECT_DIR/.claude/skills/verify-install/verify.sh"
 ```
 
-It runs `claude-global-setup/install.sh` against temporary `CLAUDE_CONFIG_DIR` folders, never the real `~/.claude`, in three scenarios: existing user config run twice, a config that already sets `model`, and a clean machine.
+It runs `claude-global-setup/install.sh` against temporary `CLAUDE_CONFIG_DIR` folders, never the real `~/.claude`, in these scenarios: existing user config run twice, a config that already sets `model`, a clean machine, invalid `settings.json` (must abort before any write), a routing marker mentioned inline in user prose (user text must survive), a dangling start marker (must abort), two complete blocks (must not multiply), and missing `python3` (clear early error).
 
 Report each `FAIL` line with the check name and the most likely cause in `install.sh`. Do not edit the installer unless asked.
 

@@ -2,5 +2,18 @@
   "enabledPlugins": {
     "claude-code-setup@anthropic-plugin-directory": true,
     "setup-audit@anthropic-plugin-directory": true
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-syntax.sh\""
+          }
+        ]
+      }
+    ]
   }
 }

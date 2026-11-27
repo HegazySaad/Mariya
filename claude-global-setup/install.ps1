@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $src = $PSScriptRoot
 $dst = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME '.claude' }
 New-Item -ItemType Directory -Force -Path (Join-Path $dst 'agents') | Out-Null
-$bk = Join-Path $dst ("backups\routing-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$bk = Join-Path $dst ("backups\routing-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$PID")
 New-Item -ItemType Directory -Force -Path $bk | Out-Null
 foreach ($f in 'CLAUDE.md','settings.json') { $p = Join-Path $dst $f; if (Test-Path $p) { Copy-Item $p $bk } }
 if (Test-Path (Join-Path $dst 'agents')) { Copy-Item (Join-Path $dst 'agents') (Join-Path $bk 'agents') -Recurse }

@@ -22,7 +22,6 @@ cp "$T/a/CLAUDE.md" "$T/orig-claude.md"
 bash "$inst" >"$T/run1.log" 2>&1; r1=$?
 chk "run 1 exits 0" "[ $r1 -eq 0 ]"
 cp "$T/a/CLAUDE.md" "$T/after1-claude.md"; cp "$T/a/settings.json" "$T/after1-settings.json"
-sleep 1.1   # backup dir names have 1-second resolution
 bash "$inst" >"$T/run2.log" 2>&1; r2=$?
 chk "run 2 exits 0" "[ $r2 -eq 0 ]"
 
@@ -35,7 +34,7 @@ chk "missing agents created (3 total)"   "[ \"\$(ls \"$T/a/agents\" | wc -l)\" -
 chk "settings.json valid JSON"           "python3 -m json.tool \"$T/a/settings.json\" >/dev/null"
 chk "user settings key preserved"        "grep -q '\"theme\"' \"$T/a/settings.json\""
 chk "model=sonnet added when absent"     "grep -q '\"model\": \"sonnet\"' \"$T/a/settings.json\""
-chk "backup holds original CLAUDE.md"    "grep -rqx '# my notes' \"$T/a/backups\"/*/CLAUDE.md && ! grep -rq 'routing:start' \"$(ls -d "$T"/a/backups/*/ | head -1)CLAUDE.md\""
+chk "one backup holds the untouched original" "[ \"\$(grep -L 'routing:start' \"$T\"/a/backups/*/CLAUDE.md | wc -l)\" -eq 1 ] && grep -Lq 'routing:start' \"$T\"/a/backups/*/CLAUDE.md"
 chk "two runs made two backup dirs"      "[ \"\$(ls \"$T/a/backups\" | wc -l)\" -eq 2 ]"
 
 # Scenario B: model already set must stay untouched

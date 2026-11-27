@@ -17,4 +17,4 @@ Report each `FAIL` line with the check name and the most likely cause in `instal
 
 Limits: this covers `install.sh` only. `install.ps1` is not executed here (no PowerShell in the sandbox), so also compare its logic against `install.sh` by reading both.
 
-Known gap, not covered by a check: backup folders are named with 1-second resolution, so two installs inside the same second share one backup folder and the second overwrites the first backup. The script sleeps between runs to avoid this.
+Back-to-back runs (no pause between them) are deliberate: backup folder names include the process id, so two installs in the same second must still make two separate backups, and the first backup must keep the original files.

@@ -2,7 +2,7 @@
 # Same logic as install.ps1 (Linux/macOS/Git-Bash). Needs python3 for JSON.
 set -e
 src="$(cd "$(dirname "$0")" && pwd)"; dst="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-mkdir -p "$dst/agents"; bk="$dst/backups/routing-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$bk"
+mkdir -p "$dst/agents"; bk="$dst/backups/routing-$(date +%Y%m%d-%H%M%S)-$$"; mkdir -p "$bk"
 for f in CLAUDE.md settings.json; do [ -f "$dst/$f" ] && cp "$dst/$f" "$bk/"; done
 cp -r "$dst/agents" "$bk/agents"
 python3 - "$src" "$dst" <<'PY'

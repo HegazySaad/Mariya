@@ -6,6 +6,7 @@ from pathlib import Path
 
 HOME = Path.home() / ".claude"
 HOOK_DST = HOME / "hooks" / "skillspector_gate.py"
+AUDIT_DST = HOME / "hooks" / "skillspector_audit.py"
 SETTINGS = HOME / "settings.json"
 CLAUDE_MD = HOME / "CLAUDE.md"
 MARK = "<!-- skillspector-policy -->"
@@ -43,6 +44,8 @@ def main():
     HOOK_DST.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(Path(__file__).with_name("skillspector_gate.py"), HOOK_DST)
 
+    shutil.copy2(Path(__file__).with_name("skillspector_audit.py"), AUDIT_DST)
+
     backup(SETTINGS)
     s = json.loads(SETTINGS.read_text(encoding="utf-8")) if SETTINGS.exists() else {}
     py = "python" if os.name == "nt" else "python3"
@@ -50,6 +53,10 @@ def main():
     pre = s.setdefault("hooks", {}).setdefault("PreToolUse", [])
     if not any(cmd in h.get("command", "") for e in pre for h in e.get("hooks", [])):
         pre.append({"matcher": "Bash", "hooks": [{"type": "command", "command": cmd, "timeout": 180}]})
+    acmd = f'{py} "{AUDIT_DST}" hook'
+    ss = s["hooks"].setdefault("SessionStart", [])
+    if not any(acmd in h.get("command", "") for e in ss for h in e.get("hooks", [])):
+        ss.append({"hooks": [{"type": "command", "command": acmd, "timeout": 30}]})
     SETTINGS.write_text(json.dumps(s, indent=2, ensure_ascii=False), encoding="utf-8")
 
     backup(CLAUDE_MD)
